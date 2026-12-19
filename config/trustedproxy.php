@@ -5,14 +5,12 @@ return [
     /*
      * Whether the portal restricts which proxies may set forwarded headers.
      *
-     * Off (the default, so existing portals keep working unchanged): the
-     * portal trusts whichever address connects to it, as if TRUSTED_PROXIES
-     * were "*", and also accepts X-Forwarded-Host. On a portal that clients
-     * can reach directly, a client can then choose the IP address the
-     * throttles count against.
+     * Off (the default, for clients that connect to the portal directly): no
+     * proxy is trusted and every forwarded header is ignored, whatever
+     * TRUSTED_PROXIES holds.
      *
-     * On: only the proxies listed in TRUSTED_PROXIES below are trusted, and
-     * X-Forwarded-Host is ignored.
+     * On: only the proxies listed in TRUSTED_PROXIES below are trusted.
+     * X-Forwarded-Host is always ignored.
      */
     'enabled' => filter_var(env('TRUSTED_PROXIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
 

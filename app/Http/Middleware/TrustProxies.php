@@ -10,7 +10,8 @@ class TrustProxies extends Middleware
     /**
      * The trusted proxies for this application.
      *
-     * Left null: see proxies() below.
+     * Left null so the list comes from config('trustedproxy.proxies'), which
+     * is set with TRUSTED_PROXIES in .env.
      *
      * @var array<int, string>|string|null
      */
@@ -19,8 +20,8 @@ class TrustProxies extends Middleware
     /**
      * The headers that should be used to detect proxies.
      *
-     * X-Forwarded-Host is added by getTrustedHeaderNames() only while
-     * TRUSTED_PROXIES_ENABLED is off.
+     * X-Forwarded-Host is left out, so a request cannot change the host the
+     * portal uses for redirects.
      *
      * @var int
      */
@@ -30,28 +31,20 @@ class TrustProxies extends Middleware
         Request::HEADER_X_FORWARDED_PROTO;
 
     /**
-     * With TRUSTED_PROXIES_ENABLED on, return null so the list comes from
-     * config('trustedproxy.proxies'), which is set with TRUSTED_PROXIES in
-     * .env. With it off, trust whichever address connects to the portal.
+     * Trust the TRUSTED_PROXIES list only with TRUSTED_PROXIES_ENABLED on.
+     * With it off, handle() has already cleared the trusted proxies, so no
+     * forwarded header is believed.
      *
-     * @return array<int, string>|string|null
-     */
-    protected function proxies()
-    {
-        return config('trustedproxy.enabled') ? null : '*';
-    }
-
-    /**
-     * With TRUSTED_PROXIES_ENABLED on, X-Forwarded-Host is not trusted, so a
-     * request cannot change the host the portal uses for redirects. With it
-     * off, it is still accepted, as it was before the setting existed.
+     * Gated here rather than in proxies(): the parent treats an empty
+     * proxies() result as "use the configured list".
      *
-     * @return int
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
      */
-    protected function getTrustedHeaderNames()
+    protected function setTrustedProxyIpAddresses(Request $request)
     {
-        return config('trustedproxy.enabled')
-            ? $this->headers
-            : $this->headers | Request::HEADER_X_FORWARDED_HOST;
+        if (config('trustedproxy.enabled')) {
+            parent::setTrustedProxyIpAddresses($request);
+        }
     }
 }
