@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Tests\Support\SonarApi;
 
@@ -157,6 +158,19 @@ describe('rechecking the contact while Sonar cannot answer', function () {
             putenv("SONAR_URL={$sonarUrl}");
         }
 
+        Log::shouldHaveReceived('warning')->once();
+    });
+
+    it('keeps the session when a 404 comes without Sonar\'s error answer', function () {
+        Log::spy();
+        authLogIn($this);
+        // A proxy or maintenance page in front of Sonar, rather than Sonar itself. The login above went to the
+        // fake Sonar API; only Laravel's HTTP client sees this answer.
+        Http::fake(['*' => Http::response('<html><body>Not Found</body></html>', 404)]);
+
+        $this->travel(6)->minutes();
+
+        $this->get(AUTH_RECHECK_PAGE)->assertOk()->assertSessionHas('authenticated', true);
         Log::shouldHaveReceived('warning')->once();
     });
 
