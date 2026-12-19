@@ -20,9 +20,9 @@ class SonarContactCheck
     /**
      * Whether Sonar says the contact is no longer on the account.
      *
-     * Only a definite answer counts: Sonar not finding the contact on that account. If Sonar answers with an error
-     * or something unexpected, or cannot be reached, this logs a warning and returns false, so that a Sonar outage
-     * does not log every customer out.
+     * Only a definite answer counts: Sonar answering 404, with its error object, for the contact on that account.
+     * If Sonar answers with any other error or something unexpected, or cannot be reached, this logs a warning and
+     * returns false, so that a Sonar outage does not log every customer out.
      */
     public function contactIsGone(int $accountId, int $contactId): bool
     {
@@ -42,7 +42,9 @@ class SonarContactCheck
             return false;
         }
 
-        if ($response->status() === 404) {
+        // Sonar's own errors carry an "error" object. A bare 404 from a proxy or maintenance page in front of
+        // Sonar is not an answer about the contact.
+        if ($response->status() === 404 && is_array($response->json('error'))) {
             return true;
         }
 

@@ -159,7 +159,8 @@ return [
 
     /*
      * How often, in minutes, a logged in session asks Sonar whether its contact is still on its account, and is
-     * logged out if not. 0 asks on every request. Set in .env, not on the /settings page.
+     * logged out if not. 0 asks on every request; an empty or non-numeric value means 5. Set in .env, not on the
+     * /settings page.
      */
-    'contact_recheck_minutes' => env('CONTACT_RECHECK_MINUTES', 5),
+    'contact_recheck_minutes' => is_numeric(env('CONTACT_RECHECK_MINUTES')) ? (int) env('CONTACT_RECHECK_MINUTES') : 5,
 ];
