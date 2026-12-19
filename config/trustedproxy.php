@@ -3,7 +3,7 @@
 return [
 
     /*
-     * Whether the portal restricts which proxies may set forwarded headers.
+     * Whether the portal trusts any proxy to set forwarded headers.
      *
      * Off (the default, for clients that connect to the portal directly): no
      * proxy is trusted and every forwarded header is ignored, whatever
