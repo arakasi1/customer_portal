@@ -12,6 +12,7 @@ use App\Http\Requests\SendPasswordResetRequest;
 use App\PasswordPolicy;
 use App\PasswordReset;
 use App\Services\LanguageService;
+use App\Services\SonarContactCheck;
 use App\SystemSetting;
 use App\Traits\Throttles;
 use App\UsernameLanguage;
@@ -83,6 +84,8 @@ class AuthenticationController extends Controller
             $request->session()->put('authenticated', true);
             $request->session()->put('user', $result);
             $request->session()->put(ContactCredentialVersion::SESSION_KEY, $credentialVersion);
+            // Sonar has just accepted the contact, so the first recheck is due one interval from now.
+            $request->session()->put(SonarContactCheck::SESSION_KEY, now()->getTimestamp());
         } catch (AuthenticationException $e) {
             $this->incrementThrottleValue('login', $this->generateLoginThrottleHash($request));
             $request->session()->forget('authenticated');

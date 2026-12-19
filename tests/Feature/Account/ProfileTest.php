@@ -123,6 +123,8 @@ describe('the contact cache', function () {
     });
 
     it('asks Sonar again once the cached contact is ten minutes old', function () {
+        // The session's own recheck of its contact uses the same endpoint; keep it out of this count.
+        config(['customer_portal.contact_recheck_minutes' => 60]);
         $this->withSession(customerSession())->get('/portal/profile')->assertOk();
 
         $this->travel(9)->minutes();

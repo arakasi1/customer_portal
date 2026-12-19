@@ -152,4 +152,14 @@ return [
      * PASSWORD STRENGTH
      */
     'password_strength_required' => env('PASSWORD_STRENGTH_REQUIRED', 2),
+
+    /**
+     * SESSIONS
+     */
+
+    /*
+     * How often, in minutes, a logged in session asks Sonar whether its contact is still on its account, and is
+     * logged out if not. 0 asks on every request. Set in .env, not on the /settings page.
+     */
+    'contact_recheck_minutes' => env('CONTACT_RECHECK_MINUTES', 5),
 ];
