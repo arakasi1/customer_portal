@@ -254,15 +254,16 @@ describe('lockout', function () {
             ->assertSessionHas(settingsSession());
     });
 
-    it('lets a client reset its own count with X-Forwarded-For while proxies are not restricted', function () {
-        // The default (TRUSTED_PROXIES_ENABLED off) trusts every address, so the
-        // lockout is only as strong as the proxy in front of the portal.
+    it('keeps a client locked out whatever X-Forwarded-For says with proxies off (the default)', function () {
         ($this->platformFailedAttempts)(11, ['REMOTE_ADDR' => '198.51.100.7']);
 
         $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
             ->withHeader('X-Forwarded-For', '203.0.113.50')
+            ->from('/settings')
             ->post('/settings/auth', ['key' => 'test-settings-key'])
-            ->assertSessionHas(settingsSession());
+            ->assertSessionMissing('settings_authenticated');
+
+        expect(session('errors')->all())->toBe([trans('errors.tooManyFailedAuthenticationAttempts')]);
     });
 
     it('keeps a client locked out whatever X-Forwarded-For says once proxies are restricted', function () {

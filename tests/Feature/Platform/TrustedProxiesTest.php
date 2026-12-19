@@ -51,21 +51,31 @@ describe('with TRUSTED_PROXIES_ENABLED off (the default)', function () {
         expect(config('trustedproxy.enabled'))->toBeFalse();
     });
 
-    it('believes forwarded headers from any address, including the host', function () {
+    it('ignores every forwarded header, whichever address connects', function () {
         ($this->platformForwarded)('198.51.100.7')->assertExactJson([
-            'ip' => '203.0.113.50',
-            'host' => 'forwarded.example',
-            'secure' => true,
-            'port' => 8443,
-            'url' => 'https://forwarded.example:8443/somewhere',
+            'ip' => '198.51.100.7',
+            'host' => 'localhost',
+            'secure' => false,
+            'port' => 80,
+            'url' => 'http://localhost/somewhere',
         ]);
     });
 
-    it('ignores the TRUSTED_PROXIES list', function () {
-        config(['trustedproxy.proxies' => '10.0.0.1']);
+    it('ignores the TRUSTED_PROXIES list, even one that names the connecting address', function (string $proxies) {
+        config(['trustedproxy.proxies' => $proxies]);
 
-        ($this->platformForwarded)('198.51.100.7')->assertJsonPath('ip', '203.0.113.50');
-    });
+        ($this->platformForwarded)('198.51.100.7')->assertExactJson([
+            'ip' => '198.51.100.7',
+            'host' => 'localhost',
+            'secure' => false,
+            'port' => 80,
+            'url' => 'http://localhost/somewhere',
+        ]);
+    })->with([
+        'the connecting address' => ['198.51.100.7'],
+        'a range holding it' => ['198.51.100.0/24'],
+        '*' => ['*'],
+    ]);
 });
 
 describe('with TRUSTED_PROXIES_ENABLED on', function () {
